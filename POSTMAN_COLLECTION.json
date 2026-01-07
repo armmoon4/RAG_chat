@@ -1,0 +1,405 @@
+{
+    "info": {
+        "name": "AI Chatbot with RAG Pipeline",
+        "_postman_id": "rag-chatbot-collection",
+        "description": "Complete API collection for AI Chatbot backend with RAG Pipeline.\n\n## Authentication\nMost endpoints require JWT authentication. After login or signup, copy the `access` token and add it to the Authorization header:\n```\nAuthorization: Bearer <your_access_token>\n```\n\n## Workflow\n1. **Signup** - Create a new account\n2. **Login** - Get JWT tokens\n3. **Chat** - Send messages and get AI responses\n4. **Chat History** - View your conversation history\n5. **Token Refresh** - Get new access token when expired",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "Signup",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"password2\": \"SecurePass123!\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/signup/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "signup",
+                                ""
+                            ]
+                        },
+                        "description": "Register a new user account.\n\n**Required Fields:**\n- `username`: Unique username\n- `email`: Unique email address\n- `password`: Strong password (min 8 characters)\n- `password2`: Password confirmation\n\n**Optional Fields:**\n- `first_name`\n- `last_name`\n\n**Returns:**\n- User information\n- Access token (valid for 1 hour)\n- Refresh token (valid for 7 days)\n\n**Note:** A verification email will be queued (check console in development)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/login/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login",
+                                ""
+                            ]
+                        },
+                        "description": "Authenticate and get JWT tokens.\n\n**Required Fields:**\n- `email`: User's email address\n- `password`: User's password\n\n**Returns:**\n- User information\n- Access token (JWT)\n- Refresh token (JWT)\n\n**Usage:**\nCopy the `access` token from the response and use it in the Authorization header for protected endpoints."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}",
+                                "description": "JWT access token"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/profile/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "profile",
+                                ""
+                            ]
+                        },
+                        "description": "Get current user's profile information.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Returns:**\n- User ID\n- Username\n- Email\n- First/Last name\n- Email verification status"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Refresh Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/token/refresh/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "token",
+                                "refresh",
+                                ""
+                            ]
+                        },
+                        "description": "Get a new access token using the refresh token.\n\n**Required Fields:**\n- `refresh`: The refresh token from login/signup\n\n**Returns:**\n- New access token\n\n**When to use:**\n- When access token expires (after 1 hour)\n- To maintain session without re-login"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "User authentication endpoints including signup, login, profile, and token refresh."
+        },
+        {
+            "name": "Chat",
+            "item": [
+                {
+                    "name": "Send Message (New Session)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"message\": \"What is RAG?\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/chat/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat",
+                                ""
+                            ]
+                        },
+                        "description": "Send a message to the AI chatbot and start a new conversation session.\n\n**Authentication:** Required\n\n**Required Fields:**\n- `message`: Your question or message (max 5000 characters)\n\n**Optional Fields:**\n- `session_id`: Leave empty for new session\n\n**Response:**\n- Session ID\n- User message details\n- Assistant response with retrieved documents\n- RAG metadata (documents found, fallback status)\n\n**RAG Pipeline:**\n1. Searches knowledge base for relevant documents\n2. Combines documents with AI model\n3. Generates contextual response"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Send Message (Existing Session)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"message\": \"Can you tell me more about document retrieval?\",\n  \"session_id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/chat/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat",
+                                ""
+                            ]
+                        },
+                        "description": "Continue an existing conversation by providing the session ID.\n\n**Authentication:** Required\n\n**Required Fields:**\n- `message`: Your follow-up question\n- `session_id`: ID of existing session (from previous response or chat history)\n\n**Context:**\nThe AI maintains conversation context, so follow-up questions can reference previous messages in the same session."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Chat History",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/chat-history/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat-history",
+                                ""
+                            ]
+                        },
+                        "description": "Retrieve all chat sessions for the authenticated user.\n\n**Authentication:** Required\n\n**Returns:**\nList of chat sessions with:\n- Session ID\n- Session title (from first message)\n- Message count\n- Last message preview\n- Created/Updated timestamps\n\n**Ordering:** Most recently updated first"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Session Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/chat-history/1/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat-history",
+                                "1",
+                                ""
+                            ]
+                        },
+                        "description": "Get full details of a specific chat session including all messages.\n\n**Authentication:** Required\n\n**URL Parameter:**\n- `session_id`: ID of the session to retrieve\n\n**Returns:**\n- Session information\n- Complete message history\n- Retrieved documents for each AI response\n- Timestamps for all messages"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete Session",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/chat-history/1/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat-history",
+                                "1",
+                                ""
+                            ]
+                        },
+                        "description": "Delete a chat session and all its messages.\n\n**Authentication:** Required\n\n**URL Parameter:**\n- `session_id`: ID of the session to delete\n\n**Response:** 204 No Content\n\n**Warning:** This action cannot be undone!"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "Chat endpoints for sending messages, retrieving history, and managing sessions."
+        },
+        {
+            "name": "Test Cases",
+            "item": [
+                {
+                    "name": "Test - Query with Existing Document",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"message\": \"What is RAG?\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/chat/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat",
+                                ""
+                            ]
+                        },
+                        "description": "**Test Case 1:** Query with existing document\n\n**Expected Result:**\n✅ Should return relevant document snippet\n✅ AI response should reference the document\n✅ `rag_metadata.documents_found` > 0\n✅ `rag_metadata.used_fallback` = false\n✅ Response time < 5 seconds\n\n**Sample Documents:**\nThe system has pre-indexed FAQs including \"What is RAG?\""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Test - Query with No Matching Document",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"message\": \"What's the weather like today in Paris?\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/chat/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat",
+                                ""
+                            ]
+                        },
+                        "description": "**Test Case 2:** Query with no matching document\n\n**Expected Result:**\n✅ Should return AI fallback response\n✅ `rag_metadata.documents_found` = 0\n✅ `rag_metadata.used_fallback` = true or OpenAI provides general answer\n✅ Response acknowledges lack of specific documentation\n\n**Purpose:**\nTests the system's graceful degradation when no relevant docs found."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Test - Latency Check",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"message\": \"How do I use this chatbot?\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/chat/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "chat",
+                                ""
+                            ]
+                        },
+                        "description": "**Test Case 3:** Response latency check\n\n**Expected Result:**\n✅ Total response time < 5 seconds\n✅ Check `rag_metadata.latency` in response\n\n**How to Check:**\n1. Enable Postman's \"Response Time\" display\n2. Send the request\n3. Verify response time in bottom right\n4. Check `latency` field in JSON response\n\n**Note:** First request may be slower due to model loading."
+                    },
+                    "response": []
+                }
+            ],
+            "description": "Predefined test cases for validating RAG pipeline functionality."
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000",
+            "type": "string"
+        },
+        {
+            "key": "access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "refresh_token",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}
